@@ -98,6 +98,18 @@ export const chapters: Chapter[] = [
       { id: 'scroll-cursor', title: 'Scrollable Cursor', chapterId: 'cursors' },
     ],
   },
+  {
+    id: 'practice',
+    title: 'SQL Practice',
+    lessons: [
+      { id: 'practice-explore', title: 'Level 1 — Explore the Data', chapterId: 'practice' },
+      { id: 'practice-filter', title: 'Level 2 — Filtering & Sorting', chapterId: 'practice' },
+      { id: 'practice-aggregates', title: 'Level 3 — Aggregates & Grouping', chapterId: 'practice' },
+      { id: 'practice-joins', title: 'Level 4 — Mastering JOINs', chapterId: 'practice' },
+      { id: 'practice-subqueries', title: 'Level 5 — Subqueries & CTEs', chapterId: 'practice' },
+      { id: 'practice-window', title: 'Level 6 — Window Functions', chapterId: 'practice' },
+    ],
+  },
 ];
 
 export const lessonContents: Record<string, LessonContent> = {
@@ -1903,6 +1915,437 @@ SELECT * FROM students WHERE cgpa >= 3.6 ORDER BY cgpa DESC;`,
     ],
   },
 
+  'practice-explore': {
+    id: 'practice-explore',
+    title: 'Level 1 — Explore the Data',
+    blocks: [
+      {
+        type: 'text',
+        content:
+          'Before writing complex queries, get familiar with what data lives in each table. The database has 14 tables covering employees, rooms, students, orders, and more. Use the DB Schema button in the top bar to see the full structure at a glance.',
+      },
+      { type: 'heading2', content: 'What tables exist?' },
+      {
+        type: 'code',
+        title: 'List all tables (SQLite)',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name;`,
+      },
+      { type: 'heading2', content: 'Row counts across key tables' },
+      {
+        type: 'code',
+        title: 'Count rows in every table',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT 'employees'   AS tbl, COUNT(*) AS rows FROM employees
+UNION ALL SELECT 'departments',         COUNT(*) FROM departments
+UNION ALL SELECT 'students',            COUNT(*) FROM students
+UNION ALL SELECT 'citizen',             COUNT(*) FROM citizen
+UNION ALL SELECT 'meeting_rooms',       COUNT(*) FROM meeting_rooms
+UNION ALL SELECT 'reservations',        COUNT(*) FROM reservations
+UNION ALL SELECT 'categories',          COUNT(*) FROM categories
+UNION ALL SELECT 'products',            COUNT(*) FROM products
+UNION ALL SELECT 'orders',              COUNT(*) FROM orders
+UNION ALL SELECT 'order_items',         COUNT(*) FROM order_items;`,
+      },
+      { type: 'heading2', content: 'Peek at the data' },
+      {
+        type: 'code',
+        title: 'Employees',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT * FROM employees;`,
+      },
+      {
+        type: 'code',
+        title: 'Products with categories',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT p.id, p.name, c.name AS category, p.price, p.stock
+FROM products p JOIN categories c ON p.category_id = c.id
+ORDER BY c.name, p.price;`,
+      },
+      {
+        type: 'code',
+        title: 'Orders overview',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT o.id, o.customer_name, o.order_date, o.status,
+       COUNT(oi.id)                        AS items,
+       SUM(oi.quantity * oi.unit_price)    AS total
+FROM orders o
+JOIN order_items oi ON o.id = oi.order_id
+GROUP BY o.id, o.customer_name, o.order_date, o.status
+ORDER BY o.order_date;`,
+      },
+      {
+        type: 'note',
+        variant: 'info',
+        content:
+          'Click "DB Schema" in the top bar to open the schema viewer — it shows every table, column type, and foreign-key relationship. Use "Preview in Console" to auto-run a SELECT on any table.',
+      },
+    ],
+  },
+
+  'practice-filter': {
+    id: 'practice-filter',
+    title: 'Level 2 — Filtering & Sorting',
+    blocks: [
+      {
+        type: 'text',
+        content:
+          'WHERE, ORDER BY, LIMIT, LIKE, BETWEEN, IS NULL — master these building blocks before moving to aggregates.',
+      },
+      { type: 'heading2', content: 'Basic WHERE' },
+      {
+        type: 'code',
+        title: 'Employees earning above 60,000',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name, salary, performance_rating
+FROM employees
+WHERE salary > 60000
+ORDER BY salary DESC;`,
+      },
+      {
+        type: 'code',
+        title: 'BETWEEN — salary range',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name, salary FROM employees
+WHERE salary BETWEEN 50000 AND 70000;`,
+      },
+      {
+        type: 'code',
+        title: 'LIKE — names starting with ABDUL',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name, dept, salary FROM employees
+WHERE name LIKE 'ABDUL%';`,
+      },
+      { type: 'heading2', content: 'Sorting & Limiting' },
+      {
+        type: 'code',
+        title: 'Top 3 citizens by income',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name, income FROM citizen
+ORDER BY income DESC
+LIMIT 3;`,
+      },
+      {
+        type: 'code',
+        title: 'Page 2 of students (OFFSET)',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name, cgpa FROM students
+ORDER BY cgpa DESC
+LIMIT 3 OFFSET 3;`,
+      },
+      { type: 'heading2', content: 'NULL Handling & IN' },
+      {
+        type: 'code',
+        title: 'Products priced above average',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name, price FROM products
+WHERE price > (SELECT AVG(price) FROM products)
+ORDER BY price DESC;`,
+      },
+      {
+        type: 'code',
+        title: 'Orders with specific statuses (IN)',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT customer_name, order_date, status FROM orders
+WHERE status IN ('shipped', 'pending')
+ORDER BY order_date;`,
+      },
+      {
+        type: 'note',
+        variant: 'info',
+        content:
+          'Challenge: Find all employees who are NOT in department 4. Try WHERE dept != 4 and WHERE dept NOT IN (4).',
+      },
+    ],
+  },
+
+  'practice-aggregates': {
+    id: 'practice-aggregates',
+    title: 'Level 3 — Aggregates & Grouping',
+    blocks: [
+      {
+        type: 'text',
+        content:
+          'Aggregate functions (COUNT, SUM, AVG, MAX, MIN) collapse many rows into one. GROUP BY splits those rows into groups first. HAVING then filters the groups.',
+      },
+      { type: 'heading2', content: 'Basic Aggregates' },
+      {
+        type: 'code',
+        title: 'Summary stats for employees',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT
+  COUNT(*)                    AS total_employees,
+  ROUND(AVG(salary), 0)       AS avg_salary,
+  MAX(salary)                 AS highest,
+  MIN(salary)                 AS lowest,
+  SUM(salary)                 AS payroll
+FROM employees;`,
+      },
+      { type: 'heading2', content: 'GROUP BY' },
+      {
+        type: 'code',
+        title: 'Headcount and avg salary per department',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT d.name AS department,
+       COUNT(e.eid)            AS headcount,
+       ROUND(AVG(e.salary), 0) AS avg_salary
+FROM departments d
+LEFT JOIN employees e ON d.id = e.dept
+GROUP BY d.name
+ORDER BY avg_salary DESC;`,
+      },
+      {
+        type: 'code',
+        title: 'Product count and avg price per category',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT c.name                    AS category,
+       COUNT(p.id)              AS products,
+       ROUND(AVG(p.price), 2)   AS avg_price,
+       MIN(p.price)             AS cheapest,
+       MAX(p.price)             AS priciest
+FROM categories c
+LEFT JOIN products p ON c.id = p.category_id
+GROUP BY c.name
+ORDER BY avg_price DESC;`,
+      },
+      { type: 'heading2', content: 'HAVING — Filtering Groups' },
+      {
+        type: 'code',
+        title: 'Only departments where avg salary exceeds 55,000',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT dept, ROUND(AVG(salary), 0) AS avg_salary
+FROM employees
+GROUP BY dept
+HAVING AVG(salary) > 55000;`,
+      },
+      {
+        type: 'code',
+        title: 'Customers who have placed more than one order',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT customer_name, COUNT(*) AS order_count
+FROM orders
+GROUP BY customer_name
+HAVING COUNT(*) > 1;`,
+      },
+      {
+        type: 'note',
+        variant: 'info',
+        content:
+          'Key rule: WHERE filters individual rows BEFORE grouping. HAVING filters groups AFTER grouping. You cannot use aggregate functions in a WHERE clause.',
+      },
+    ],
+  },
+
+  'practice-joins': {
+    id: 'practice-joins',
+    title: 'Level 4 — Mastering JOINs',
+    blocks: [
+      {
+        type: 'text',
+        content:
+          'JOINs combine rows from two or more tables based on a related column. The database has several FK relationships — perfect for multi-table join practice.',
+      },
+      { type: 'heading2', content: 'INNER JOIN' },
+      {
+        type: 'code',
+        title: 'Employees with full department details',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT e.name       AS employee,
+       d.name       AS department,
+       d.location,
+       e.salary,
+       e.performance_rating
+FROM employees e
+INNER JOIN departments d ON e.dept = d.id
+ORDER BY e.salary DESC;`,
+      },
+      { type: 'heading2', content: 'LEFT JOIN — keep all rows from left table' },
+      {
+        type: 'code',
+        title: 'All departments, even ones with no employees',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT d.name AS department, COUNT(e.eid) AS employees
+FROM departments d
+LEFT JOIN employees e ON d.id = e.dept
+GROUP BY d.name;`,
+      },
+      { type: 'heading2', content: 'Multi-table JOIN (3 tables)' },
+      {
+        type: 'code',
+        title: 'Order line items — orders + items + products',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT o.customer_name,
+       p.name                          AS product,
+       oi.quantity,
+       oi.unit_price,
+       ROUND(oi.quantity * oi.unit_price, 2) AS line_total
+FROM orders o
+JOIN order_items oi ON o.id = oi.order_id
+JOIN products  p   ON oi.product_id = p.id
+ORDER BY o.customer_name, p.name;`,
+      },
+      { type: 'heading2', content: '4-Table JOIN' },
+      {
+        type: 'code',
+        title: 'Orders enriched with product category',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT o.customer_name,
+       c.name  AS category,
+       p.name  AS product,
+       oi.quantity,
+       ROUND(oi.quantity * oi.unit_price, 2) AS subtotal
+FROM orders o
+JOIN order_items oi ON o.id  = oi.order_id
+JOIN products  p   ON p.id  = oi.product_id
+JOIN categories c  ON c.id  = p.category_id
+ORDER BY o.customer_name, c.name;`,
+      },
+      { type: 'heading2', content: 'Room bookings JOIN' },
+      {
+        type: 'code',
+        title: 'All reservations with room names',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT m.name   AS room,
+       m.capacity,
+       r.reserved_by,
+       r.purpose,
+       r.time_slot_start,
+       r.time_slot_end
+FROM meeting_rooms m
+JOIN reservations r ON m.id = r.room_id
+ORDER BY r.time_slot_start;`,
+      },
+      {
+        type: 'note',
+        variant: 'info',
+        content:
+          'Challenge: Find all meeting rooms that have NO reservations at all — try a LEFT JOIN where the right side IS NULL.',
+      },
+    ],
+  },
+
+  'practice-subqueries': {
+    id: 'practice-subqueries',
+    title: 'Level 5 — Subqueries & CTEs',
+    blocks: [
+      {
+        type: 'text',
+        content:
+          'Subqueries embed one SELECT inside another. CTEs (WITH clause) name a subquery so it can be referenced multiple times, making complex logic readable.',
+      },
+      { type: 'heading2', content: 'IN — Subquery as a Filter List' },
+      {
+        type: 'code',
+        title: 'Employees in high-budget departments',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name, salary FROM employees
+WHERE dept IN (
+  SELECT id FROM departments WHERE budget > 2.0
+);`,
+      },
+      { type: 'heading2', content: 'EXISTS — Semi-join' },
+      {
+        type: 'code',
+        title: 'Meeting rooms that have at least one reservation',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name, capacity FROM meeting_rooms m
+WHERE EXISTS (
+  SELECT 1 FROM reservations r WHERE r.room_id = m.id
+);`,
+      },
+      { type: 'heading2', content: 'Correlated Subquery' },
+      {
+        type: 'text',
+        content:
+          'A correlated subquery references the outer query — it runs once per outer row. Use it when you need per-row comparisons.',
+      },
+      {
+        type: 'code',
+        title: 'Employees earning above their dept average',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT e1.name,
+       e1.salary,
+       ROUND((SELECT AVG(salary) FROM employees e2 WHERE e2.dept = e1.dept), 0) AS dept_avg
+FROM employees e1
+WHERE e1.salary > (
+  SELECT AVG(salary) FROM employees e2 WHERE e2.dept = e1.dept
+);`,
+      },
+      { type: 'heading2', content: 'CTE — WITH Clause' },
+      {
+        type: 'code',
+        title: 'Total spend per customer',
+        language: 'sql',
+        runnable: true,
+        content: `WITH order_totals AS (
+  SELECT o.customer_name,
+         SUM(oi.quantity * oi.unit_price) AS total
+  FROM orders o
+  JOIN order_items oi ON o.id = oi.order_id
+  GROUP BY o.customer_name
+)
+SELECT customer_name, ROUND(total, 2) AS total_spent
+FROM order_totals
+ORDER BY total_spent DESC;`,
+      },
+      {
+        type: 'code',
+        title: 'Top-selling product per category (multi-CTE)',
+        language: 'sql',
+        runnable: true,
+        content: `WITH product_sales AS (
+  SELECT p.name        AS product,
+         c.name        AS category,
+         SUM(oi.quantity) AS units_sold
+  FROM order_items oi
+  JOIN products   p ON oi.product_id = p.id
+  JOIN categories c ON p.category_id = c.id
+  GROUP BY p.name, c.name
+),
+ranked AS (
+  SELECT *,
+         RANK() OVER (PARTITION BY category ORDER BY units_sold DESC) AS rnk
+  FROM product_sales
+)
+SELECT category, product, units_sold
+FROM ranked
+WHERE rnk = 1
+ORDER BY category;`,
+      },
+      {
+        type: 'note',
+        variant: 'info',
+        content:
+          'CTEs improve readability for multi-step logic. Each CTE builds on the previous ones, like named temp tables. Recursive CTEs (WITH RECURSIVE) can even generate sequences or walk tree structures.',
+      },
+    ],
+  },
+
   'scroll-cursor': {
     id: 'scroll-cursor',
     title: 'Scrollable Cursor',
@@ -2008,6 +2451,122 @@ SELECT name, income FROM citizen ORDER BY income DESC LIMIT 1;
 
 -- FETCH ABSOLUTE 4 (jump to 4th row):
 SELECT name, income FROM citizen ORDER BY income DESC LIMIT 1 OFFSET 3;`,
+      },
+    ],
+  },
+
+  'practice-window': {
+    id: 'practice-window',
+    title: 'Level 6 — Window Functions',
+    blocks: [
+      {
+        type: 'text',
+        content:
+          'Window functions perform calculations across a set of rows related to the current row — without collapsing them into one like GROUP BY does. The OVER() clause defines the "window" of rows to look at.',
+      },
+      {
+        type: 'note',
+        variant: 'info',
+        content:
+          'Syntax: function() OVER ([PARTITION BY col] [ORDER BY col] [ROWS/RANGE ...]). PARTITION BY splits the window into groups (like GROUP BY but keeps all rows). ORDER BY within OVER() controls the frame order.',
+      },
+      { type: 'heading2', content: 'ROW_NUMBER, RANK, DENSE_RANK' },
+      {
+        type: 'code',
+        title: 'Rank students by CGPA',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name,
+       cgpa,
+       ROW_NUMBER()  OVER (ORDER BY cgpa DESC) AS row_num,
+       RANK()        OVER (ORDER BY cgpa DESC) AS rank,
+       DENSE_RANK()  OVER (ORDER BY cgpa DESC) AS dense_rank
+FROM students
+ORDER BY cgpa DESC;`,
+      },
+      {
+        type: 'text',
+        content:
+          'RANK skips numbers after a tie (1,2,2,4). DENSE_RANK never skips (1,2,2,3). ROW_NUMBER always assigns a unique sequential number.',
+      },
+      { type: 'heading2', content: 'PARTITION BY — Rank within Groups' },
+      {
+        type: 'code',
+        title: 'Rank employees within each department by salary',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT e.name,
+       d.name                                                       AS department,
+       e.salary,
+       RANK() OVER (PARTITION BY e.dept ORDER BY e.salary DESC)     AS dept_rank
+FROM employees e
+JOIN departments d ON e.dept = d.id
+ORDER BY d.name, dept_rank;`,
+      },
+      { type: 'heading2', content: 'Running Totals & Moving Averages' },
+      {
+        type: 'code',
+        title: 'Running total of citizen income (sorted ascending)',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name,
+       income,
+       SUM(income)  OVER (ORDER BY income)                                    AS running_total,
+       ROUND(AVG(income) OVER (ORDER BY income ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING), 0)
+                                                                               AS moving_avg_3
+FROM citizen
+ORDER BY income;`,
+      },
+      { type: 'heading2', content: 'LEAD & LAG — Look Forward / Backward' },
+      {
+        type: 'code',
+        title: 'Compare each student to the student above/below them',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name,
+       cgpa,
+       LAG(cgpa)  OVER (ORDER BY cgpa)                   AS prev_cgpa,
+       LEAD(cgpa) OVER (ORDER BY cgpa)                   AS next_cgpa,
+       ROUND(cgpa - LAG(cgpa) OVER (ORDER BY cgpa), 2)   AS gain_from_prev
+FROM students
+ORDER BY cgpa;`,
+      },
+      { type: 'heading2', content: 'NTILE — Percentiles / Quartiles' },
+      {
+        type: 'code',
+        title: 'Divide citizens into income quartiles',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT name,
+       income,
+       NTILE(4) OVER (ORDER BY income) AS quartile
+FROM citizen
+ORDER BY income;`,
+      },
+      { type: 'heading2', content: 'Practical: Revenue share per product' },
+      {
+        type: 'code',
+        title: 'Each product\'s revenue as % of grand total',
+        language: 'sql',
+        runnable: true,
+        content: `SELECT p.name                                                  AS product,
+       c.name                                                  AS category,
+       SUM(oi.quantity * oi.unit_price)                        AS revenue,
+       ROUND(
+         SUM(oi.quantity * oi.unit_price) * 100.0
+         / SUM(SUM(oi.quantity * oi.unit_price)) OVER ()
+       , 1)                                                    AS pct_of_total
+FROM order_items oi
+JOIN products   p ON oi.product_id = p.id
+JOIN categories c ON p.category_id = c.id
+GROUP BY p.name, c.name
+ORDER BY revenue DESC;`,
+      },
+      {
+        type: 'note',
+        variant: 'success',
+        content:
+          'You have reached Level 6! Combine what you learned: try a query that uses a CTE, a JOIN, GROUP BY, and a window function all at once.',
       },
     ],
   },

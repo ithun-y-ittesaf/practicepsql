@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import LessonViewer from './components/LessonViewer';
 import QueryConsole from './components/QueryConsole';
+import SchemaViewer from './components/SchemaViewer';
 import { chapters } from './lib/lessonsData';
 
 const CONSOLE_HEIGHT = 280;
@@ -29,6 +30,7 @@ export default function Home() {
   const [consoleOpen, setConsoleOpen] = useState(true);
   const [pendingQuery, setPendingQuery] = useState<string | null>(null);
   const [completed, setCompleted] = useState<Set<string>>(new Set());
+  const [schemaOpen, setSchemaOpen] = useState(false);
 
   useEffect(() => {
     setCompleted(loadCompleted());
@@ -58,6 +60,16 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-gray-950">
+      {schemaOpen && (
+        <SchemaViewer
+          onClose={() => setSchemaOpen(false)}
+          onQuery={(sql) => {
+            setPendingQuery(sql);
+            setConsoleOpen(true);
+            setSchemaOpen(false);
+          }}
+        />
+      )}
       {/* Top bar */}
       <header className="flex items-center justify-between px-4 py-2 bg-gray-900 border-b border-gray-800 flex-shrink-0">
         <div className="flex items-center gap-3">
@@ -96,6 +108,12 @@ export default function Home() {
               Next →
             </button>
           )}
+          <button
+            onClick={() => setSchemaOpen(true)}
+            className="text-xs px-3 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-400 transition-colors flex items-center gap-1"
+          >
+            <span>⊞</span> DB Schema
+          </button>
           <button
             onClick={() => setConsoleOpen((v) => !v)}
             className={`text-xs px-3 py-1 rounded transition-colors flex items-center gap-1 ${

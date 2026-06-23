@@ -17,6 +17,7 @@ export default function Sidebar({ selectedId, onSelect, completedIds }: SidebarP
     functions: true,
     exceptions: true,
     cursors: true,
+    practice: true,
   });
 
   const toggle = (id: string) =>

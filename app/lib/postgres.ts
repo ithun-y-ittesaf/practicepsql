@@ -136,6 +136,70 @@ const schemaSql = `
     ('192.168.1.50','192.168.1.0/24','08:00:27:01:23:45'),
     ('8.8.8.8','8.8.8.0/24','44:33:44:33:44:33')
   ON CONFLICT DO NOTHING;
+
+  CREATE TABLE IF NOT EXISTS categories (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS products (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    category_id INTEGER REFERENCES categories(id),
+    price NUMERIC(10,2) NOT NULL,
+    stock INTEGER DEFAULT 0
+  );
+
+  CREATE TABLE IF NOT EXISTS orders (
+    id SERIAL PRIMARY KEY,
+    customer_name TEXT NOT NULL,
+    order_date TEXT NOT NULL,
+    status TEXT DEFAULT 'pending'
+  );
+
+  CREATE TABLE IF NOT EXISTS order_items (
+    id SERIAL PRIMARY KEY,
+    order_id INTEGER REFERENCES orders(id),
+    product_id INTEGER REFERENCES products(id),
+    quantity INTEGER NOT NULL,
+    unit_price NUMERIC(10,2) NOT NULL
+  );
+
+  INSERT INTO categories (id, name) VALUES
+    (1, 'Electronics'), (2, 'Clothing'), (3, 'Food'), (4, 'Books')
+  ON CONFLICT (id) DO NOTHING;
+
+  INSERT INTO products (id, name, category_id, price, stock) VALUES
+    (1, 'Laptop',           1, 999.99, 10),
+    (2, 'Smartphone',       1, 699.99, 25),
+    (3, 'Headphones',       1, 149.99, 50),
+    (4, 'T-Shirt',          2,  29.99, 100),
+    (5, 'Jeans',            2,  59.99,  75),
+    (6, 'Rice (5kg)',        3,   8.99, 200),
+    (7, 'SQL Fundamentals', 4,  39.99,  30),
+    (8, 'Database Design',  4,  44.99,  20)
+  ON CONFLICT (id) DO NOTHING;
+
+  INSERT INTO orders (id, customer_name, order_date, status) VALUES
+    (1, 'Alice Smith',   '2026-01-05', 'delivered'),
+    (2, 'Bob Johnson',   '2026-01-07', 'delivered'),
+    (3, 'Charlie Brown', '2026-01-10', 'shipped'),
+    (4, 'Alice Smith',   '2026-01-15', 'pending'),
+    (5, 'David Lee',     '2026-01-18', 'pending')
+  ON CONFLICT (id) DO NOTHING;
+
+  INSERT INTO order_items (id, order_id, product_id, quantity, unit_price) VALUES
+    (1,  1, 1, 1, 999.99),
+    (2,  1, 7, 2,  39.99),
+    (3,  2, 3, 1, 149.99),
+    (4,  2, 4, 3,  29.99),
+    (5,  3, 2, 1, 699.99),
+    (6,  3, 6, 5,   8.99),
+    (7,  4, 8, 1,  44.99),
+    (8,  4, 5, 2,  59.99),
+    (9,  5, 1, 1, 999.99),
+    (10, 5, 7, 1,  39.99)
+  ON CONFLICT (id) DO NOTHING;
 `;
 
 function getPool(): Pool | null {
