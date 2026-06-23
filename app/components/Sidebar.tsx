@@ -84,8 +84,7 @@ export default function Sidebar({ selectedId, onSelect, completedIds }: SidebarP
 
       {/* Footer */}
       <div className="px-4 py-3 border-t border-gray-800 flex-shrink-0 text-xs text-gray-600">
-        <div>Dr. Abu Raihan Mostofa Kamal</div>
-        <div>Department of CSE, IUT</div>
+        <div>Made with Claude by Ittesaf</div>
       </div>
     </aside>
   );
